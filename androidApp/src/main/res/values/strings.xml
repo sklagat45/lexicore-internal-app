@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LexCore</string>
+    <string name="app_description">Law Firm Management System</string>
+
+    <!-- Auth -->
+    <string name="login_title">Sign in to LexCore</string>
+    <string name="login_email_hint">Email address</string>
+    <string name="login_password_hint">Password</string>
+    <string name="login_button">Sign In</string>
+    <string name="login_forgot_password">Forgot password?</string>
+    <string name="mfa_title">Two-Factor Authentication</string>
+    <string name="mfa_subtitle">Enter the 6-digit code from your authenticator app</string>
+    <string name="mfa_button">Verify</string>
+
+    <!-- Cases -->
+    <string name="cases_title">Cases</string>
+    <string name="cases_empty_title">No cases found</string>
+    <string name="cases_empty_subtitle">Create your first case to get started</string>
+    <string name="case_new">New Case</string>
+    <string name="case_detail_title">Case Details</string>
+
+    <!-- Clients -->
+    <string name="clients_title">Clients</string>
+    <string name="clients_empty_title">No clients</string>
+    <string name="client_new">New Client</string>
+
+    <!-- Appointments -->
+    <string name="appointments_title">Appointments</string>
+    <string name="appointment_book">Book Appointment</string>
+    <string name="appointment_cancel">Cancel Appointment</string>
+
+    <!-- Chat -->
+    <string name="chat_title">Case Chat</string>
+    <string name="chat_input_hint">Type a message…</string>
+    <string name="chat_message_retracted">Message retracted</string>
+    <string name="chat_channel_client">Client</string>
+    <string name="chat_channel_internal">Internal</string>
+
+    <!-- Video -->
+    <string name="video_connecting">Connecting to room…</string>
+    <string name="video_mute">Mute</string>
+    <string name="video_unmute">Unmute</string>
+    <string name="video_end_call">End call</string>
+    <string name="video_record">Record</string>
+
+    <!-- Documents -->
+    <string name="documents_title">Documents</string>
+    <string name="document_upload">Upload Document</string>
+    <string name="document_legal_hold">Legal Hold</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_logout">Sign out</string>
+    <string name="settings_logout_confirm">You will be returned to the login screen.</string>
+
+    <!-- Errors -->
+    <string name="error_network">No internet connection. Please check your network.</string>
+    <string name="error_unauthorized">Session expired. Please sign in again.</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="error_conflict_check">Conflict of interest detected for this assignment.</string>
+</resources>

@@ -1,0 +1,59 @@
+-- LexCore local SQLDelight schema
+-- Mirrors the backend PostgreSQL schema for offline-first access
+
+CREATE TABLE IF NOT EXISTS cases (
+    id               TEXT NOT NULL PRIMARY KEY,
+    firm_id          TEXT NOT NULL,
+    client_id        TEXT NOT NULL,
+    case_number      TEXT NOT NULL,
+    title            TEXT NOT NULL,
+    description      TEXT,
+    practice_area    TEXT NOT NULL,
+    stage            TEXT NOT NULL,
+    priority         TEXT NOT NULL,
+    legal_hold       INTEGER NOT NULL DEFAULT 0,
+    jurisdiction     TEXT,
+    opposing_party   TEXT,
+    court_case_number TEXT,
+    estimated_value  INTEGER,
+    closed_at        INTEGER,
+    created_at       INTEGER NOT NULL,
+    updated_at       INTEGER NOT NULL,
+    synced_at        INTEGER
+);
+
+CREATE INDEX IF NOT EXISTS cases_firm_idx   ON cases(firm_id);
+CREATE INDEX IF NOT EXISTS cases_stage_idx  ON cases(stage);
+CREATE INDEX IF NOT EXISTS cases_client_idx ON cases(client_id);
+
+-- Queries
+selectAllByFirm:
+SELECT * FROM cases WHERE firm_id = :firmId ORDER BY updated_at DESC;
+
+selectById:
+SELECT * FROM cases WHERE id = :id AND firm_id = :firmId LIMIT 1;
+
+selectActive:
+SELECT * FROM cases WHERE firm_id = :firmId AND stage != 'CLOSED' ORDER BY updated_at DESC;
+
+upsert:
+INSERT INTO cases VALUES (
+    :id, :firmId, :clientId, :caseNumber, :title, :description,
+    :practiceArea, :stage, :priority, :legalHold, :jurisdiction,
+    :opposingParty, :courtCaseNumber, :estimatedValue, :closedAt,
+    :createdAt, :updatedAt, :syncedAt
+)
+ON CONFLICT(id) DO UPDATE SET
+    title = excluded.title,
+    description = excluded.description,
+    stage = excluded.stage,
+    priority = excluded.priority,
+    legal_hold = excluded.legal_hold,
+    updated_at = excluded.updated_at,
+    synced_at = excluded.synced_at;
+
+delete:
+DELETE FROM cases WHERE id = :id AND firm_id = :firmId;
+
+countByFirm:
+SELECT COUNT(*) FROM cases WHERE firm_id = :firmId AND stage != 'CLOSED';

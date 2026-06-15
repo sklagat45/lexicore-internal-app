@@ -1,0 +1,22 @@
+[
+    {
+        "merged": "com.lexcore.android.androidApp-debug-74:/xml_network_security_config.xml.flat",
+        "source": "com.lexcore.android.androidApp-main-76:/xml/network_security_config.xml"
+    },
+    {
+        "merged": "com.lexcore.android.androidApp-debug-74:/drawable_ic_splash_logo.xml.flat",
+        "source": "com.lexcore.android.androidApp-main-76:/drawable/ic_splash_logo.xml"
+    },
+    {
+        "merged": "com.lexcore.android.androidApp-debug-74:/xml_file_paths.xml.flat",
+        "source": "com.lexcore.android.androidApp-main-76:/xml/file_paths.xml"
+    },
+    {
+        "merged": "com.lexcore.android.androidApp-debug-74:/xml_data_extraction_rules.xml.flat",
+        "source": "com.lexcore.android.androidApp-main-76:/xml/data_extraction_rules.xml"
+    },
+    {
+        "merged": "com.lexcore.android.androidApp-debug-74:/xml_backup_rules.xml.flat",
+        "source": "com.lexcore.android.androidApp-main-76:/xml/backup_rules.xml"
+    }
+]

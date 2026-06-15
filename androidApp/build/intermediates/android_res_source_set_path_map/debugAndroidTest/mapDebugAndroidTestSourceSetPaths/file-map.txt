@@ -1,0 +1,4 @@
+com.lexcore.android.test.androidApp-updated_navigation_xml-0 /Users/mac/AndroidStudioProjects/lexcore-kmm/androidApp/build/generated/updated_navigation_xml/debugAndroidTest
+com.lexcore.android.test.androidApp-packageDebugAndroidTestResources-1 /Users/mac/AndroidStudioProjects/lexcore-kmm/androidApp/build/intermediates/incremental/debugAndroidTest/packageDebugAndroidTestResources/merged.dir
+com.lexcore.android.test.androidApp-packageDebugAndroidTestResources-2 /Users/mac/AndroidStudioProjects/lexcore-kmm/androidApp/build/intermediates/incremental/debugAndroidTest/packageDebugAndroidTestResources/stripped.dir
+com.lexcore.android.test.androidApp-debugAndroidTest-3 /Users/mac/AndroidStudioProjects/lexcore-kmm/androidApp/build/intermediates/merged_res/debugAndroidTest/mergeDebugAndroidTestResources

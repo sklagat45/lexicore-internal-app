@@ -1,0 +1,146 @@
+# Fastfile — LexCore KMM mobile CI/CD
+# Run with: fastlane android beta | fastlane ios beta | fastlane android release
+
+require 'yaml'
+
+# ─── Android lanes ────────────────────────────────────────────────────────────
+
+platform :android do
+
+  desc "Run all Android tests"
+  lane :test do
+    gradle(
+      project_dir: ".",
+      task: ":shared:testDebugUnitTest :androidApp:testDebugUnitTest",
+      flags: "--no-daemon"
+    )
+  end
+
+  desc "Build Android debug APK"
+  lane :build_debug do
+    gradle(
+      project_dir: ".",
+      task: "androidApp:assembleDebug"
+    )
+  end
+
+  desc "Build Android release AAB and upload to Play Store internal track"
+  lane :beta do
+    # Bump version code
+    android_set_version_code(
+      gradle_file: "androidApp/build.gradle.kts"
+    )
+
+    # Build signed AAB
+    gradle(
+      project_dir: ".",
+      task: "androidApp:bundleRelease",
+      properties: {
+        "android.injected.signing.store.file"     => ENV["KEYSTORE_FILE"],
+        "android.injected.signing.store.password" => ENV["KEYSTORE_PASSWORD"],
+        "android.injected.signing.key.alias"      => ENV["KEY_ALIAS"],
+        "android.injected.signing.key.password"   => ENV["KEY_PASSWORD"]
+      }
+    )
+
+    # Upload to Play Store internal testing track
+    upload_to_play_store(
+      track: "internal",
+      aab: "androidApp/build/outputs/bundle/release/androidApp-release.aab",
+      skip_upload_metadata: true,
+      skip_upload_images:   true,
+      skip_upload_screenshots: true
+    )
+  end
+
+  desc "Promote internal → production with staged rollout"
+  lane :release do
+    upload_to_play_store(
+      track: "internal",
+      track_promote_to: "production",
+      rollout: "0.1"    # 10% initial rollout
+    )
+  end
+
+  desc "Bump rollout percentage"
+  lane :rollout do |options|
+    percentage = options[:percentage] || "1.0"
+    upload_to_play_store(
+      track: "production",
+      rollout: percentage
+    )
+  end
+end
+
+# ─── iOS lanes ────────────────────────────────────────────────────────────────
+
+platform :ios do
+
+  desc "Run all iOS tests"
+  lane :test do
+    run_tests(
+      scheme: "LexCoreApp",
+      devices: ["iPhone 16 Pro"],
+      clean: true
+    )
+  end
+
+  desc "Build and upload to TestFlight"
+  lane :beta do
+    # Sync certificates and provisioning profiles
+    match(
+      type: "appstore",
+      app_identifier: "io.lexcore.app",
+      readonly: is_ci
+    )
+
+    # Bump build number
+    increment_build_number(xcodeproj: "iosApp/LexCoreApp.xcodeproj")
+
+    # Build
+    build_app(
+      scheme: "LexCoreApp",
+      workspace: "iosApp/LexCoreApp.xcworkspace",
+      export_method: "app-store",
+      output_directory: "build/ios"
+    )
+
+    # Upload to TestFlight
+    upload_to_testflight(
+      skip_waiting_for_build_processing: true,
+      notify_external_testers: false
+    )
+  end
+
+  desc "Submit to App Store for review"
+  lane :release do
+    deliver(
+      submit_for_review:      true,
+      automatic_release:      false,
+      force:                  true,
+      phased_release:         true,   # Phased release (7-day rollout)
+      skip_metadata:          false,
+      skip_screenshots:       false
+    )
+  end
+end
+
+# ─── Shared lanes ─────────────────────────────────────────────────────────────
+
+desc "Run all shared KMM tests"
+lane :test_shared do
+  gradle(
+    project_dir: ".",
+    task: ":shared:allTests",
+    flags: "--no-daemon"
+  )
+end
+
+desc "Generate KMP XCFramework for iOS"
+lane :build_xcframework do
+  gradle(
+    project_dir: ".",
+    task: ":shared:assembleXCFramework"
+  )
+  UI.success("XCFramework built at shared/build/XCFrameworks/release/LexCoreShared.xcframework")
+end

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gcm_defaultSenderId" translatable="false">12691202927</string>
+    <string name="google_api_key" translatable="false">AIzaSyD1_ZV_W6MvxaT-b3ZpgzYXj32GmGY2biE</string>
+    <string name="google_app_id" translatable="false">1:12691202927:android:1be8c753671d6892ab3e9a</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyD1_ZV_W6MvxaT-b3ZpgzYXj32GmGY2biE</string>
+    <string name="google_storage_bucket" translatable="false">lexicore-bf71d.firebasestorage.app</string>
+    <string name="project_id" translatable="false">lexicore-bf71d</string>
+</resources>

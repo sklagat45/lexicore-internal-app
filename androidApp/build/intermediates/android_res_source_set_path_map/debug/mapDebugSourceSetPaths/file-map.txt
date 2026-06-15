@@ -1,0 +1,9 @@
+com.lexcore.android.androidApp-pngs-0 /Users/mac/AndroidStudioProjects/lexcore-kmm/androidApp/build/generated/res/pngs/debug
+com.lexcore.android.androidApp-res-1 /Users/mac/AndroidStudioProjects/lexcore-kmm/androidApp/build/generated/res/processDebugGoogleServices
+com.lexcore.android.androidApp-updated_navigation_xml-2 /Users/mac/AndroidStudioProjects/lexcore-kmm/androidApp/build/generated/updated_navigation_xml/debug
+com.lexcore.android.androidApp-packageDebugResources-3 /Users/mac/AndroidStudioProjects/lexcore-kmm/androidApp/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+com.lexcore.android.androidApp-packageDebugResources-4 /Users/mac/AndroidStudioProjects/lexcore-kmm/androidApp/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+com.lexcore.android.androidApp-debug-5 /Users/mac/AndroidStudioProjects/lexcore-kmm/androidApp/build/intermediates/merged_res/debug/mergeDebugResources
+com.lexcore.android.androidApp-debug-6 /Users/mac/AndroidStudioProjects/lexcore-kmm/androidApp/src/debug/res
+com.lexcore.android.androidApp-main-7 /Users/mac/AndroidStudioProjects/lexcore-kmm/androidApp/src/main/res
+gradleHome-0 /Users/mac/.gradle

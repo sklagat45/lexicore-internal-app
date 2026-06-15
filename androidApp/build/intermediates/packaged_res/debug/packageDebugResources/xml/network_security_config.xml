@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Network security config for LexCore Android app.
+  - Pins certificates for production API endpoint
+  - Allows cleartext only for debug localhost builds
+-->
+<network-security-config>
+
+    <!-- Production: enforce TLS, pin the API certificate -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">api.lexcore.io</domain>
+        <pin-set expiration="2026-12-31">
+            <!-- Primary pin: SHA-256 of the Subject Public Key Info (SPKI) -->
+            <!-- Replace with actual pins from: openssl x509 -pubkey | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64 -->
+            <pin digest="SHA-256">AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</pin>
+            <!-- Backup pin -->
+            <pin digest="SHA-256">BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=</pin>
+        </pin-set>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
+
+    <!-- Staging environment -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">staging-api.lexcore.io</domain>
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
+
+    <!-- Development: allow HTTP to localhost and LAN -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <domain includeSubdomains="false">192.168.0.0</domain>
+    </domain-config>
+
+    <!-- Base config: system CAs only, no cleartext -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+</network-security-config>

@@ -1,0 +1,19 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.lexcore.android.androidApp-mergeDebugResources-72:/values-w320dp-land-v13/values-w320dp-land-v13.xml",
+            "map": [
+                {
+                    "source": "/Users/mac/.gradle/caches/9.4.1/transforms/d2970ed5462a08b22bd0a54585ad1d8f/transformed/material-1.12.0/res/values-w320dp-land-v13/values-w320dp-land-v13.xml",
+                    "from": {
+                        "startLines": "2,3",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,110",
+                        "endColumns": "54,61",
+                        "endOffsets": "105,167"
+                    }
+                }
+            ]
+        }
+    ]
+}

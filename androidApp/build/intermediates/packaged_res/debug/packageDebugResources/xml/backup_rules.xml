@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- backup_rules.xml — exclude sensitive files from cloud backup -->
+<full-backup-content>
+    <!-- Exclude encrypted shared prefs (contain tokens) -->
+    <exclude domain="sharedpref" path="lexcore_secure_prefs.xml" />
+    <!-- Exclude SQLite DB (contains case data — user must re-sync) -->
+    <exclude domain="database" path="lexcore.db" />
+    <exclude domain="database" path="lexcore.db-shm" />
+    <exclude domain="database" path="lexcore.db-wal" />
+</full-backup-content>

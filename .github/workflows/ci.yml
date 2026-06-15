@@ -1,0 +1,219 @@
+name: LexCore KMM CI/CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+env:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.parallel=true -Dkotlin.incremental=false"
+  JAVA_VERSION: "17"
+
+# ─── Shared tests (commonMain) ────────────────────────────────────────────────
+jobs:
+  shared-tests:
+    name: Shared KMM Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle.kts', '**/gradle-wrapper.properties') }}
+          restore-keys: ${{ runner.os }}-gradle-
+
+      - name: Run shared unit tests
+        run: ./gradlew :shared:allTests --no-daemon
+
+      - name: Publish test results
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: Shared KMM Test Results
+          path: shared/build/test-results/**/*.xml
+          reporter: java-junit
+
+# ─── Android build & test ─────────────────────────────────────────────────────
+  android-build:
+    name: Android Build & Test
+    runs-on: ubuntu-latest
+    needs: shared-tests
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle.kts') }}
+
+      - name: Decode keystore (release builds only)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > keystore.jks
+
+      - name: Run Android unit tests
+        run: ./gradlew :androidApp:testDebugUnitTest --no-daemon
+
+      - name: Build debug APK
+        run: ./gradlew :androidApp:assembleDebug --no-daemon
+
+      - name: Build release AAB (main only)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          ./gradlew :androidApp:bundleRelease \
+            -Pandroid.injected.signing.store.file=keystore.jks \
+            -Pandroid.injected.signing.store.password=${{ secrets.KEYSTORE_PASSWORD }} \
+            -Pandroid.injected.signing.key.alias=${{ secrets.KEY_ALIAS }} \
+            -Pandroid.injected.signing.key.password=${{ secrets.KEY_PASSWORD }} \
+            --no-daemon
+
+      - name: Upload AAB artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-aab
+          path: androidApp/build/outputs/bundle/release/*.aab
+          retention-days: 14
+
+      - name: Upload to Play Store internal track
+        if: github.ref == 'refs/heads/main'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_JSON_KEY }}
+          packageName: io.lexcore.app
+          releaseFiles: androidApp/build/outputs/bundle/release/*.aab
+          track: internal
+
+# ─── iOS build ────────────────────────────────────────────────────────────────
+  ios-build:
+    name: iOS Build & Test
+    runs-on: macos-15
+    needs: shared-tests
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK (for Gradle KMM framework build)
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle.kts') }}
+
+      - name: Build KMM XCFramework
+        run: ./gradlew :shared:assembleXCFramework --no-daemon
+
+      - name: Cache CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: iosApp/Pods
+          key: ${{ runner.os }}-pods-${{ hashFiles('iosApp/Podfile.lock') }}
+
+      - name: Install Ruby gems (Fastlane)
+        run: |
+          cd iosApp
+          bundle install
+
+      - name: Import certificates
+        if: github.ref == 'refs/heads/main'
+        uses: apple-actions/import-codesign-certs@v2
+        with:
+          p12-file-base64: ${{ secrets.IOS_CERTIFICATE_P12 }}
+          p12-password: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+
+      - name: Run iOS tests (simulator)
+        run: |
+          xcodebuild test \
+            -workspace iosApp/LexCoreApp.xcworkspace \
+            -scheme LexCoreApp \
+            -destination "platform=iOS Simulator,name=iPhone 16 Pro,OS=18.0" \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO | xcbeautify
+
+      - name: Build & upload to TestFlight (main only)
+        if: github.ref == 'refs/heads/main'
+        env:
+          MATCH_PASSWORD:       ${{ secrets.MATCH_PASSWORD }}
+          MATCH_GIT_URL:        ${{ secrets.MATCH_GIT_URL }}
+          APP_STORE_CONNECT_KEY_ID:  ${{ secrets.ASC_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER:  ${{ secrets.ASC_ISSUER }}
+          APP_STORE_CONNECT_KEY:     ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          cd iosApp
+          bundle exec fastlane beta
+
+# ─── Desktop build ────────────────────────────────────────────────────────────
+  desktop-build:
+    name: Desktop Build (macOS)
+    runs-on: macos-15
+    needs: shared-tests
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+
+      - name: Build desktop DMG
+        run: ./gradlew :desktopApp:packageDmg --no-daemon
+
+      - name: Upload desktop installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-macos-dmg
+          path: desktopApp/build/compose/binaries/main/dmg/*.dmg
+          retention-days: 14
+
+  # Windows
+  desktop-build-windows:
+    name: Desktop Build (Windows)
+    runs-on: windows-latest
+    needs: shared-tests
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ env.JAVA_VERSION }}
+          distribution: temurin
+
+      - name: Build MSI installer
+        run: ./gradlew :desktopApp:packageMsi --no-daemon
+
+      - name: Upload MSI
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-windows-msi
+          path: desktopApp/build/compose/binaries/main/msi/*.msi
+          retention-days: 14

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navy brand colours -->
+    <color name="navy_950">#060D17</color>
+    <color name="navy_900">#0B1929</color>
+    <color name="navy_800">#1B3A5C</color>
+    <color name="navy_700">#1F4076</color>
+    <color name="navy_600">#254F91</color>
+    <color name="navy_500">#3469AC</color>
+    <color name="navy_200">#BBD0EB</color>
+    <color name="navy_100">#DCE6F4</color>
+    <color name="navy_50">#F0F4FA</color>
+
+    <!-- Gold accent -->
+    <color name="gold_500">#C9922E</color>
+    <color name="gold_600">#A16207</color>
+    <color name="gold_100">#FEF9C3</color>
+    <color name="gold_50">#FEFCE8</color>
+
+    <!-- Semantic -->
+    <color name="success">#1D9E75</color>
+    <color name="success_bg">#E1F5EE</color>
+    <color name="warning">#B45309</color>
+    <color name="warning_bg">#FEF3C7</color>
+    <color name="error">#B91C1C</color>
+    <color name="error_bg">#FEF2F2</color>
+
+    <!-- Neutrals -->
+    <color name="gray_900">#111827</color>
+    <color name="gray_700">#374151</color>
+    <color name="gray_500">#6B7280</color>
+    <color name="gray_200">#E5E7EB</color>
+    <color name="gray_100">#F3F4F6</color>
+    <color name="gray_50">#F9FAFB</color>
+</resources>

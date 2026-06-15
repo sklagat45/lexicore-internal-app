@@ -1,0 +1,52 @@
+CREATE TABLE IF NOT EXISTS clients (
+    id                    TEXT NOT NULL PRIMARY KEY,
+    firm_id               TEXT NOT NULL,
+    first_name            TEXT NOT NULL,
+    last_name             TEXT NOT NULL,
+    full_name             TEXT NOT NULL,
+    email                 TEXT NOT NULL,
+    phone                 TEXT,
+    address               TEXT,
+    id_verified           INTEGER NOT NULL DEFAULT 0,
+    portal_access_enabled INTEGER NOT NULL DEFAULT 0,
+    preferred_language    TEXT NOT NULL DEFAULT 'en',
+    gdpr_consent_at       INTEGER,
+    created_at            INTEGER NOT NULL,
+    updated_at            INTEGER NOT NULL,
+    synced_at             INTEGER
+);
+
+CREATE INDEX IF NOT EXISTS clients_firm_idx  ON clients(firm_id);
+CREATE INDEX IF NOT EXISTS clients_email_idx ON clients(email);
+
+-- Queries
+selectAllByFirm:
+SELECT * FROM clients WHERE firm_id = :firmId ORDER BY last_name ASC;
+
+selectById:
+SELECT * FROM clients WHERE id = :id AND firm_id = :firmId LIMIT 1;
+
+searchByName:
+SELECT * FROM clients
+WHERE firm_id = :firmId
+  AND (full_name LIKE '%' || :query || '%' OR email LIKE '%' || :query || '%')
+ORDER BY last_name ASC;
+
+upsert:
+INSERT INTO clients VALUES (
+    :id, :firmId, :firstName, :lastName, :fullName, :email,
+    :phone, :address, :idVerified, :portalAccessEnabled,
+    :preferredLanguage, :gdprConsentAt, :createdAt, :updatedAt, :syncedAt
+)
+ON CONFLICT(id) DO UPDATE SET
+    first_name = excluded.first_name,
+    last_name  = excluded.last_name,
+    full_name  = excluded.full_name,
+    phone      = excluded.phone,
+    address    = excluded.address,
+    id_verified = excluded.id_verified,
+    updated_at = excluded.updated_at,
+    synced_at  = excluded.synced_at;
+
+countByFirm:
+SELECT COUNT(*) FROM clients WHERE firm_id = :firmId;
